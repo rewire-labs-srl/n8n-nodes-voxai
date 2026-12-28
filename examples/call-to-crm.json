@@ -1,0 +1,230 @@
+{
+  "name": "VOXAI: analyzed call to CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "call.analyzed"
+        ],
+        "options": {}
+      },
+      "id": "00000002-0000-4000-8000-000000000000",
+      "name": "Call analyzed",
+      "type": "n8n-nodes-voxai.voxaiTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.data.object.caller_number }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000002-0000-4000-8000-000000000001",
+      "name": "Has a phone number",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "person",
+        "operation": "search",
+        "term": "={{ $json.data.object.caller_number }}",
+        "limit": 1,
+        "additionalFields": {
+          "fields": "phone"
+        }
+      },
+      "id": "00000002-0000-4000-8000-000000000002",
+      "name": "Find the person",
+      "type": "n8n-nodes-base.pipedrive",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000002-0000-4000-8000-000000000003",
+      "name": "Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "person",
+        "operation": "create",
+        "name": "={{ $('Call analyzed').first().json.data.object.caller_number }}",
+        "additionalFields": {
+          "phone": [
+            "={{ $('Call analyzed').first().json.data.object.caller_number }}"
+          ]
+        }
+      },
+      "id": "00000002-0000-4000-8000-000000000004",
+      "name": "Create the person",
+      "type": "n8n-nodes-base.pipedrive",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "note",
+        "operation": "create",
+        "content": "={{ $('Call analyzed').first().json.data.object.summary ?? 'Call without a summary' }}",
+        "additionalFields": {
+          "person_id": "={{ $json.id }}"
+        }
+      },
+      "id": "00000002-0000-4000-8000-000000000005",
+      "name": "Add the summary",
+      "type": "n8n-nodes-base.pipedrive",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Analyzed call to CRM\n1. Choose your VOXAI and CRM credentials. The example uses Pipedrive: replace its nodes with those of your CRM.\n2. Activate the workflow.\n\nThe person is searched by phone number and created when missing. The summary is added as a note.",
+        "height": 260,
+        "width": 380
+      },
+      "id": "00000002-0000-4000-8000-999999999999",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Call analyzed": {
+      "main": [
+        [
+          {
+            "node": "Has a phone number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a phone number": {
+      "main": [
+        [
+          {
+            "node": "Find the person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find the person": {
+      "main": [
+        [
+          {
+            "node": "Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found?": {
+      "main": [
+        [
+          {
+            "node": "Add the summary",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create the person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the person": {
+      "main": [
+        [
+          {
+            "node": "Add the summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

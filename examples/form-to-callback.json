@@ -1,0 +1,261 @@
+{
+  "name": "VOXAI: form to callback",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Ask to be called back",
+        "formDescription": "Leave your number: our AI assistant will call you.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Phone number",
+              "placeholder": "+39…",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "I ask to be called back at this number by an AI assistant",
+              "fieldType": "checkbox",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000003-0000-4000-8000-000000000000",
+      "name": "Callback form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "call",
+        "operation": "start",
+        "agentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "to": "={{ $('Callback form').first().json['Phone number'] }}",
+        "basis": "callback_request",
+        "purpose": "service",
+        "additionalFields": {}
+      },
+      "id": "00000003-0000-4000-8000-000000000001",
+      "name": "Call back",
+      "type": "n8n-nodes-voxai.voxai",
+      "typeVersion": 1,
+      "position": [
+        260,
+        60
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.details?.code }}",
+              "rightValue": "outside_calling_hours",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.details?.next_window_start }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000003-0000-4000-8000-000000000002",
+      "name": "Outside calling hours?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ $json.details.next_window_start }}"
+      },
+      "id": "00000003-0000-4000-8000-000000000003",
+      "name": "Wait for the calling hours",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        780,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "uncertain",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "00000003-0000-4000-8000-000000000004",
+      "name": "Other error?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.error ?? 'The outcome of the call is not certain: read it with Get Outbound Status before you call again.' }}"
+      },
+      "id": "00000003-0000-4000-8000-000000000005",
+      "name": "Show the error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Form to callback\n1. Choose your VOXAI credential and the agent.\n2. Only Italian numbers can be called.\n3. Adapt the text of the form: the person must ask to be called back and know that an AI assistant will call.\n\nOutside the calling hours the workflow waits and then calls.",
+        "height": 260,
+        "width": 380
+      },
+      "id": "00000003-0000-4000-8000-999999999999",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Callback form": {
+      "main": [
+        [
+          {
+            "node": "Call back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call back": {
+      "main": [
+        [
+          {
+            "node": "Outside calling hours?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outside calling hours?": {
+      "main": [
+        [
+          {
+            "node": "Wait for the calling hours",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Other error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the calling hours": {
+      "main": [
+        [
+          {
+            "node": "Call back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Other error?": {
+      "main": [
+        [
+          {
+            "node": "Show the error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

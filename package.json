@@ -1,0 +1,57 @@
+{
+	"name": "n8n-nodes-voxai",
+	"version": "0.1.0",
+	"description": "n8n community node for VOXAI: start flows when an AI phone call is analyzed, make calls and read call data",
+	"license": "MIT",
+	"homepage": "https://github.com/rewire-labs-srl/n8n-nodes-voxai#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"voxai",
+		"voice",
+		"phone",
+		"ai-agent"
+	],
+	"author": {
+		"name": "Rewire Labs S.r.l.",
+		"email": "support@rewirelabs.io"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/rewire-labs-srl/n8n-nodes-voxai.git"
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"lint": "n8n-node lint",
+		"test": "node --test \"tests/**/*.test.mts\"",
+		"typecheck": "tsc --noEmit",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/VoxaiApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Voxai/Voxai.node.js",
+			"dist/nodes/VoxaiTrigger/VoxaiTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "1.7.4",
+		"@types/node": "^22.0.0",
+		"eslint": "9.32.0",
+		"n8n-workflow": "3.7.3",
+		"prettier": "3.6.2",
+		"typescript": "5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

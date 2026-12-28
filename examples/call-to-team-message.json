@@ -1,0 +1,75 @@
+{
+  "name": "VOXAI: analyzed call to team message",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "call.analyzed"
+        ],
+        "options": {}
+      },
+      "id": "00000004-0000-4000-8000-000000000000",
+      "name": "Call analyzed",
+      "type": "n8n-nodes-voxai.voxaiTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "={{ 'Call finished: ' + $json.data.object.status + ', ' + Math.round($json.data.object.duration_seconds / 60) + ' min, agent ' + ($json.data.object.agent?.name ?? '-') + '. Call ID: ' + $json.data.object.id }}",
+        "otherOptions": {}
+      },
+      "id": "00000004-0000-4000-8000-000000000001",
+      "name": "Send the message",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        260,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Analyzed call to team message\n1. Choose your VOXAI and Slack credentials and the channel. Replace the last node to use another chat.\n2. The message has no personal data. Add the summary only if everyone in the channel may read it.",
+        "height": 260,
+        "width": 380
+      },
+      "id": "00000004-0000-4000-8000-999999999999",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -320
+      ]
+    }
+  ],
+  "connections": {
+    "Call analyzed": {
+      "main": [
+        [
+          {
+            "node": "Send the message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
