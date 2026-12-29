@@ -1,6 +1,6 @@
 # n8n-nodes-voxai
 
-This is an [n8n](https://n8n.io) community node for [VOXAI](https://getvoxai.com), the platform for AI phone agents. Start a workflow when a call is analyzed, make one of your agents call a number, and read calls, transcripts, agents and usage.
+This is an [n8n](https://n8n.io) community node for [VOXAI](https://docs.getvoxai.com), the platform for AI phone agents. Start a workflow when a call is analyzed, make one of your agents call a number, and read calls, transcripts, agents and usage.
 
 [Installation](#installation) · [Credentials](#credentials) · [Trigger](#voxai-trigger) · [Operations](#voxai-operations) · [Examples](#examples) · [Limits](#limits) · [Compatibility](#compatibility) · [Resources](#resources)
 
@@ -94,7 +94,7 @@ Requires Node.js 22 or later. The versions of n8n used for testing are listed in
 ## Resources
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
-- [VOXAI](https://getvoxai.com)
+- [VOXAI documentation](https://docs.getvoxai.com)
 
 ## License
 

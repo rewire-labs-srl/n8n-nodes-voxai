@@ -1,6 +1,8 @@
 name: Publish
 
-# npm trusts this workflow (trusted publishing): no token is stored anywhere.
+# npm trusts this workflow (trusted publishing), so no token is needed.
+# Only the first version needs one: npm accepts a trusted publisher only for a package that already exists.
+# That token is the secret NPM_TOKEN of the "npm" environment. Delete it right after the first version.
 on:
   push:
     tags: ['v*.*.*']
@@ -45,3 +47,6 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - run: npm publish ./*.tgz --provenance --access public --ignore-scripts
+        env:
+          # Empty after the first version: npm then uses trusted publishing.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
