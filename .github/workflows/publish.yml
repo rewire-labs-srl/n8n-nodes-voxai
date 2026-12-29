@@ -1,8 +1,9 @@
 name: Publish
 
+# This workflow only stages a version: it goes public when a maintainer approves it on npm with two-factor authentication.
 # npm trusts this workflow (trusted publishing), so no token is needed.
 # Only the first version needs one: npm accepts a trusted publisher only for a package that already exists.
-# That token is the secret NPM_TOKEN of the "npm" environment. Delete it right after the first version.
+# That token is the secret NPM_TOKEN of the "npm" environment: "stage only", without "bypass 2FA". Delete it right after the first version.
 on:
   push:
     tags: ['v*.*.*']
@@ -46,7 +47,8 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - run: npm publish ./*.tgz --provenance --access public --ignore-scripts
+      # Staged publishing needs npm 11.15 or later.
+      - run: npm stage publish ./*.tgz --provenance --access public --ignore-scripts
         env:
           # Empty after the first version: npm then uses trusted publishing.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
